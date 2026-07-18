@@ -1,0 +1,30 @@
+services:
+  ai-observer:
+    build:
+      context: .
+      args:
+        VERSION: ${VERSION:-dev}
+    container_name: ai-observer
+    ports:
+      - "${API_PORT:-8080}:8080"
+      - "${OTLP_PORT:-4318}:4318"
+    volumes:
+      - ai-observer-data:/data
+    environment:
+      - DATABASE_PATH=/data/ai-observer.duckdb
+      - OTLP_PORT=4318
+      - API_PORT=8080
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:5173}
+      - BUDGET_CHECK_INTERVAL=${BUDGET_CHECK_INTERVAL:-60}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  ai-observer-data:
+    driver: local

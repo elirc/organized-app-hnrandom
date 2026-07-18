@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Release Bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install backend deps
+        working-directory: backend
+        run: npm ci
+
+      - name: Install frontend deps
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build backend
+        working-directory: backend
+        run: npm run build
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+
+      - name: Create release archive
+        run: |
+          mkdir -p release/ai-observer
+          cp -r backend/dist release/ai-observer/dist
+          cp -r backend/public release/ai-observer/public
+          cp backend/package.json backend/package-lock.json release/ai-observer/
+          tar -czf ai-observer-${{ github.ref_name }}.tar.gz -C release ai-observer
+
+      - name: Upload release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ai-observer-${{ github.ref_name }}.tar.gz

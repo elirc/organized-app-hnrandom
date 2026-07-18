@@ -1,0 +1,14 @@
+node_modules
+frontend/node_modules
+backend/node_modules
+backend/dist
+backend/public
+*.duckdb
+*.duckdb.wal
+.git
+.env
+*.md
+deploy/
+docs/
+scripts/
+data/
